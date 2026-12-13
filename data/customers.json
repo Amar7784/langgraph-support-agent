@@ -1,0 +1,7 @@
+[
+  {"email": "maya.chen@example.com", "name": "Maya Chen", "plan": "Plus", "customer_since": "2023-04-11", "lifetime_value": 642.50},
+  {"email": "liam.ortiz@example.com", "name": "Liam Ortiz", "plan": "Free", "customer_since": "2025-09-02", "lifetime_value": 74.00},
+  {"email": "priya.nair@example.com", "name": "Priya Nair", "plan": "Business", "customer_since": "2022-01-19", "lifetime_value": 4210.00},
+  {"email": "jonas.weber@example.com", "name": "Jonas Weber", "plan": "Plus", "customer_since": "2024-06-30", "lifetime_value": 389.90},
+  {"email": "sara.ali@example.com", "name": "Sara Ali", "plan": "Free", "customer_since": "2026-02-14", "lifetime_value": 59.00}
+]

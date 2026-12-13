@@ -1,0 +1,17 @@
+[
+  {"key": "damaged", "label": "Damaged item, wants refund", "email": "maya.chen@example.com",
+   "subject": "Blender arrived broken (ORD-1042)",
+   "body": "Hi, my AeroBlend Pro blender (order ORD-1042) arrived with a cracked jug. I'd like my money back please, this is really disappointing."},
+  {"key": "tracking", "label": "Where is my order?", "email": "liam.ortiz@example.com",
+   "subject": "Where is my order?",
+   "body": "I ordered running shoes a few days ago and haven't got them yet. Can you tell me when they'll arrive?"},
+  {"key": "double-charge", "label": "Charged twice, mentions bank dispute", "email": "priya.nair@example.com",
+   "subject": "Charged twice for our renewal",
+   "body": "We were charged twice for our annual Business renewal yesterday. Please fix this today or I'll have to open a dispute with our bank."},
+  {"key": "late-refund", "label": "Refund outside the return window", "email": "jonas.weber@example.com",
+   "subject": "Refund for headphones ORD-0977",
+   "body": "I bought headphones a while ago and I don't use them anymore. Can I return them for a refund?"},
+  {"key": "password", "label": "Can't log in", "email": "sara.ali@example.com",
+   "subject": "Can't log in, reset email never arrives",
+   "body": "I've tried to reset my password three times but the reset email never shows up. How do I get back into my account?"}
+]

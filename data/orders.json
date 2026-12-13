@@ -1,0 +1,8 @@
+[
+  {"order_id": "ORD-1042", "email": "maya.chen@example.com", "item": "AeroBlend Pro blender", "total": 89.00, "status": "delivered", "ordered_days_ago": 9, "delivered_days_ago": 4, "tracking": "1Z-4821-PL"},
+  {"order_id": "ORD-1018", "email": "maya.chen@example.com", "item": "Glass storage set", "total": 34.50, "status": "delivered", "ordered_days_ago": 61, "delivered_days_ago": 57, "tracking": "1Z-3310-PL"},
+  {"order_id": "ORD-1051", "email": "liam.ortiz@example.com", "item": "Trail running shoes", "total": 74.00, "status": "in_transit", "ordered_days_ago": 3, "delivered_days_ago": null, "tracking": "1Z-5590-PL", "eta_days": 2},
+  {"order_id": "ORD-0977", "email": "jonas.weber@example.com", "item": "Noise-cancelling headphones", "total": 189.90, "status": "delivered", "ordered_days_ago": 80, "delivered_days_ago": 75, "tracking": "1Z-2047-PL"},
+  {"order_id": "ORD-1060", "email": "priya.nair@example.com", "item": "Business plan, annual renewal", "total": 480.00, "status": "paid", "ordered_days_ago": 1, "delivered_days_ago": null, "tracking": null, "charges": 2},
+  {"order_id": "ORD-1063", "email": "sara.ali@example.com", "item": "Desk lamp", "total": 59.00, "status": "delivered", "ordered_days_ago": 12, "delivered_days_ago": 8, "tracking": "1Z-6112-PL"}
+]
