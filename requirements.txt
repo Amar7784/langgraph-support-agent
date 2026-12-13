@@ -1,0 +1,9 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic-settings>=2.4
+langgraph>=1.0
+langchain-core>=1.0
+# LLM providers (only the one you configure is used; the default offline mock needs none of them)
+langchain-openai>=1.0
+langchain-anthropic>=1.0
+langchain-ollama>=1.0
