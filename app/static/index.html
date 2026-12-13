@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TicketPilot: AI support agent</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="logo">&#9670;</span> TicketPilot</div>
+    <p class="tagline">A LangGraph support agent that investigates tickets with tools and asks a human before it moves money.</p>
+
+    <h2>Try a sample ticket</h2>
+    <div id="samples" class="samples"></div>
+
+    <h2>Or write one</h2>
+    <form id="form" class="form">
+      <input id="email" type="email" placeholder="Customer email" required value="maya.chen@example.com">
+      <input id="subject" placeholder="Subject" required>
+      <textarea id="body" rows="4" placeholder="Message" required></textarea>
+      <button type="submit">Run the agent</button>
+    </form>
+
+    <h2>Tickets</h2>
+    <ul id="tickets" class="tickets"><li class="muted">None yet</li></ul>
+    <p class="muted small" id="provider"></p>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="empty">
+      <h1>Pick a ticket to watch the agent work</h1>
+      <p class="muted">Triage, a plan, tool calls, a proposed resolution, and a human approval step for anything that changes money.</p>
+    </div>
+  </main>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
