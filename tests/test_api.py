@@ -14,7 +14,8 @@ def post_sample(client, key):
 
 
 def test_health_samples_and_graph(client):
-    assert client.get("/api/health").json() == {"status": "ok", "llm_provider": "mock"}
+    health = client.get("/api/health").json()
+    assert health["status"] == "ok" and health["llm_provider"] == "mock" and health["demo_mode"] is False
     assert len(client.get("/api/samples").json()) == 5
     assert "human_review" in client.get("/api/graph").text
     assert client.get("/").status_code == 200
