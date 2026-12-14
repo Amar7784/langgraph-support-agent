@@ -4,6 +4,8 @@ An AI agent that works customer support tickets end to end: it **triages** the t
 
 Built with **LangGraph**, **FastAPI** and a pluggable LLM layer (OpenAI, Claude, Ollama, or a no-key offline mode), plus a small web page, a CLI, tests and a Dockerfile.
 
+**Live demo:** [ticketpilot-ezxd.onrender.com](https://ticketpilot-ezxd.onrender.com). Pick a sample ticket or write your own, then approve or reject what the agent proposes. It uses the offline model, so no API key is involved, and your tickets stay private to your browser tab. It runs on Render's free plan, so the first visit after a quiet spell can take about a minute to wake up.
+
 ![Awaiting approval](docs/screenshots/01-awaiting-approval.png)
 
 ## What it shows
