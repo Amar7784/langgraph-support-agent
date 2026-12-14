@@ -34,6 +34,19 @@ class Settings(BaseSettings):
 
     data_dir: Path = ROOT / "data"
 
+    # Public demo mode: each visitor gets a private help desk (tickets, refunds, escalations) tied to their
+    # browser tab and deleted after DEMO_SESSION_MINUTES; nobody else sees their tickets; requests are rate limited.
+    demo_mode: bool = False
+    demo_session_minutes: int = 60
+    demo_max_sessions: int = 50
+    demo_max_tickets: int = 15
+    demo_tickets_per_minute: int = 10
+
+    # Optional links shown in the sidebar (handy on a hosted demo).
+    project_url: str | None = None
+    author_name: str | None = None
+    author_url: str | None = None
+
 
 @lru_cache
 def get_settings() -> Settings:
