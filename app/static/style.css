@@ -58,3 +58,7 @@ button.reject { background: var(--panel); color: var(--danger); border: 1px soli
 .tickets li .pill { white-space: nowrap; flex-shrink: 0; margin-right: 0; font-size: 11px; }
 .tickets li span:first-child { min-width: 0; }
 .tickets { grid-template-columns: minmax(0, 1fr); }
+.note { background: var(--accent-soft); color: var(--text); border-radius: 8px; padding: 8px 10px; margin: 0 0 6px; }
+.links { margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--border); display: grid; gap: 4px; color: var(--muted); }
+.links a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.links a:hover { text-decoration: underline; }

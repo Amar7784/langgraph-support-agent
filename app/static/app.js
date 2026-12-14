@@ -3,8 +3,21 @@ const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const money = (x) => (x == null ? "" : `$${Number(x).toFixed(2)}`);
 let current = null;
 
+// In the public demo, your tickets live in a private help desk tied to this browser tab.
+const SESSION_KEY = "ticketpilot-session";
+function sessionId() {
+  let sid = sessionStorage.getItem(SESSION_KEY);
+  if (!sid) {
+    const bytes = crypto.getRandomValues(new Uint8Array(24));
+    sid = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    sessionStorage.setItem(SESSION_KEY, sid);
+  }
+  return sid;
+}
+const safeUrl = (u) => (typeof u === "string" && /^https:\/\//.test(u) ? u : null);
+
 async function api(path, opts = {}) {
-  const res = await fetch(path, { headers: { "Content-Type": "application/json" }, ...opts });
+  const res = await fetch(path, { headers: { "Content-Type": "application/json", "X-TicketPilot-Session": sessionId() }, ...opts });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.detail ? JSON.stringify(data.detail) : res.statusText);
   return data;
@@ -13,6 +26,17 @@ async function api(path, opts = {}) {
 async function loadSidebar() {
   const health = await api("/api/health");
   $("#provider").textContent = `LLM provider: ${health.llm_provider}`;
+  if (health.demo_mode) {
+    $("#demo-note").hidden = false;
+    $("#demo-note").textContent = `Live demo with an offline model, no API key. Your tickets and the refunds you approve are simulated, private to this browser tab and deleted after ${health.demo_session_minutes} minutes.`;
+  }
+  const project = safeUrl(health.project_url), author = safeUrl(health.author_url);
+  const links = [];
+  if (project) links.push(`<a href="${esc(project)}" target="_blank" rel="noopener">Source code on GitHub</a>`);
+  if (health.author_name) {
+    links.push(author ? `Built by <a href="${esc(author)}" target="_blank" rel="noopener">${esc(health.author_name)}</a>` : `Built by ${esc(health.author_name)}`);
+  }
+  $("#links").innerHTML = links.map((l) => `<div>${l}</div>`).join("");
   const samples = await api("/api/samples");
   $("#samples").innerHTML = samples.map((s, i) =>
     `<button data-i="${i}">${esc(s.label)}<small>${esc(s.email)}</small></button>`).join("");
