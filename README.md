@@ -16,7 +16,7 @@ Built with **LangGraph**, **FastAPI** and a pluggable LLM layer (OpenAI, Claude,
 - **When to ask a human:** refunds, replacements, escalations, urgent tickets and anything with a policy flag go to review. Tracking questions, how-to answers and polite "no, but here's the warranty" replies go straight out.
 - **Safety limits:** a cap on agent and tool round trips, typed structured outputs (Pydantic), clean 502s on provider errors, 409 when a ticket is reviewed twice, input validation.
 - **Provider-agnostic:** swap the model with one environment variable. The default offline mock lets the agent, API, UI and tests run with no API key.
-- **Production basics:** FastAPI with typed request models, non-root Docker image with a health check, 27 automated tests.
+- **Production basics:** FastAPI with typed request models, non-root Docker image with a health check, a public demo mode, 31 automated tests.
 
 ## Screenshots
 
@@ -86,6 +86,16 @@ python -m app.cli --email maya.chen@example.com --subject "Glass set cracked" --
 docker compose up --build
 ```
 
+## Run it as a public demo
+
+`DEMO_MODE=true` makes TicketPilot safe to put on the open internet with the offline model and no API key:
+
+- Every visitor gets a private help desk tied to their browser tab: their own copy of the sample customers and orders, their own tickets and agent runs, and their own (simulated) refunds, replacements and escalations. Nobody else can see them, and they are deleted after `DEMO_SESSION_MINUTES` (60 by default).
+- Limits: `DEMO_MAX_TICKETS` tickets per visitor (15), `DEMO_TICKETS_PER_MINUTE` new tickets per address (10) and `DEMO_MAX_SESSIONS` desks at once (50, oldest dropped first).
+- `PROJECT_URL`, `AUTHOR_NAME` and `AUTHOR_URL` add links to the sidebar.
+
+It runs comfortably on a 512 MB free instance (about 90 MB at rest).
+
 ## Use a real LLM
 
 Set `LLM_PROVIDER` in `.env`:
@@ -129,7 +139,7 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-27 tests cover the refund policy, tool outputs, triage, the full pause-approve-execute flow, rejection, edited replies, auto-resolution, the tool-loop cap, policy flags, the API (404, 409, 422, 502) and that each real provider plugs into the graph. They use the offline mock, so they need no key or network.
+31 tests cover the refund policy, tool outputs, triage, the full pause-approve-execute flow, rejection, edited replies, auto-resolution, the tool-loop cap, policy flags, the API (404, 409, 422, 502), the public demo mode (private desks, limits) and that each real provider plugs into the graph. They use the offline mock, so they need no key or network.
 
 ## Taking it to production
 
@@ -143,7 +153,7 @@ pytest
 
 ```
 app/
-  config.py  desk.py  tools.py  prompts.py  graph.py
+  config.py  desk.py  tools.py  prompts.py  graph.py  demo.py
   llm.py  mock_llm.py  service.py  main.py  cli.py  schemas.py
   static/    index.html, app.js, style.css
 data/        customers.json, orders.json, sample_tickets.json, kb/*.md (sample data)
