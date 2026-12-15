@@ -20,7 +20,7 @@ Built with **LangGraph**, **FastAPI** and a pluggable LLM layer (OpenAI, Claude,
 - **When to ask a human:** refunds, replacements, escalations, urgent tickets and anything with a policy flag go to review. Tracking questions, how-to answers and polite "no, but here's the warranty" replies go straight out.
 - **Safety limits:** a cap on agent and tool round trips, typed structured outputs (Pydantic), clean 502s on provider errors, 409 when a ticket is reviewed twice, input validation.
 - **Provider-agnostic:** swap the model with one environment variable. The default offline mock lets the agent, API, UI and tests run with no API key.
-- **Production basics:** FastAPI with typed request models, non-root Docker image with a health check, a public demo mode, 31 automated tests.
+- **Production basics:** FastAPI with typed request models, non-root Docker image with a health check, a public demo mode, 38 automated tests.
 
 ## Screenshots
 
@@ -89,6 +89,8 @@ python -m app.cli --email maya.chen@example.com --subject "Glass set cracked" --
 docker compose up --build
 ```
 
+Compose publishes the app on `127.0.0.1` only, so nobody else on your network can open it. To share it, set `API_TOKEN` to a random value of 32+ characters (`python3 -c "import secrets; print(secrets.token_urlsafe(32))"`) in `.env`, then change the port in `docker-compose.yml`. Outside Compose, the image refuses to start without that token unless `DEMO_MODE=true`. The page asks for the token once and remembers it in the browser.
+
 ## Run it as a public demo
 
 `DEMO_MODE=true` makes TicketPilot safe to put on the open internet with the offline model and no API key:
@@ -124,7 +126,7 @@ The graph, tools, policy checks and approval step stay the same. Only the model 
 | `GET` | `/api/graph` | The compiled graph as Mermaid. |
 | `GET` | `/api/samples`, `/api/health` | Sample tickets, health and active provider. |
 
-Interactive docs at http://localhost:8000/docs.
+Interactive docs at http://localhost:8000/docs. Set `API_TOKEN` to require `Authorization: Bearer <token>` on every `/api/*` route except health.
 
 ```bash
 curl -s -X POST localhost:8000/api/tickets -H 'content-type: application/json' \
@@ -143,14 +145,14 @@ pytest
 ruff check .
 ```
 
-31 tests cover the refund policy, tool outputs, triage, the full pause-approve-execute flow, rejection, edited replies, auto-resolution, the tool-loop cap, policy flags, the API (404, 409, 422, 502), the public demo mode (private desks, limits) and that each real provider plugs into the graph. They use the offline mock, so they need no key or network.
+38 tests cover the refund policy, tool outputs, triage, the full pause-approve-execute flow, rejection, edited replies, auto-resolution, the tool-loop cap, policy flags, the API (401, 404, 409, 422, 502), the public demo mode (private desks, limits) and that each real provider plugs into the graph. They use the offline mock, so they need no key or network.
 
 ## Taking it to production
 
 - Swap `InMemorySaver` for LangGraph's SQLite or Postgres checkpointer so paused tickets survive restarts.
 - Point the methods in `app/desk.py` at your CRM, order system and billing API (Zendesk, Shopify, Stripe...). The tools and graph don't change.
 - Send the approved reply through your help desk or email provider in the `finalize` step.
-- Add auth on the review endpoint and record who approved what.
+- Add per-user sign-in and record who approved what.
 - Trace runs with LangSmith or OpenTelemetry.
 
 ## Project layout

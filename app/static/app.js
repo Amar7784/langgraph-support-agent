@@ -16,8 +16,17 @@ function sessionId() {
 }
 const safeUrl = (u) => (typeof u === "string" && /^https:\/\//.test(u) ? u : null);
 
+// When the server has API_TOKEN set, ask for the token once and remember it in this browser.
+const TOKEN_KEY = "ticketpilot-token";
 async function api(path, opts = {}) {
-  const res = await fetch(path, { headers: { "Content-Type": "application/json", "X-TicketPilot-Session": sessionId() }, ...opts });
+  const headers = { "Content-Type": "application/json", "X-TicketPilot-Session": sessionId() };
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(path, { headers, ...opts });
+  if (res.status === 401) {
+    const entered = prompt("This TicketPilot needs an API token:");
+    if (entered) { localStorage.setItem(TOKEN_KEY, entered.trim()); return api(path, opts); }
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.detail ? JSON.stringify(data.detail) : res.statusText);
   return data;

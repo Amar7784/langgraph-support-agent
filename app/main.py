@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import json
+import secrets
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
+from .auth import check_auth
 from .config import Settings, get_settings
 from .demo import SESSION_HEADER, RateLimiter, SessionStore
 from .desk import HelpDesk
@@ -29,6 +31,7 @@ def client_ip(request: Request) -> str:
 
 def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
     settings = settings or get_settings()
+    check_auth(settings)
     demo = settings.demo_mode
     model = llm or get_chat_model(settings)
 
@@ -46,6 +49,14 @@ def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
     app.state.sessions = sessions if demo else None
     submit_limit = RateLimiter(settings.demo_tickets_per_minute, 60)
     submit_limit_all = RateLimiter(settings.demo_tickets_per_minute * 15, 60)
+
+    def auth(request: Request) -> None:
+        if settings.api_token:
+            given = request.headers.get("authorization", "").encode()
+            if not secrets.compare_digest(given, f"Bearer {settings.api_token}".encode()):
+                raise HTTPException(401, "Missing or wrong API token.")
+
+    api = [Depends(auth)]
 
     def desk_for(request: Request, create: bool = False) -> tuple[HelpDesk | None, TicketService | None]:
         """Outside the demo: the one shared desk. In the demo: the visitor's private desk, or (None, None)."""
@@ -70,21 +81,22 @@ def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
 
     @app.get("/api/health")
     def health():
-        return {"status": "ok", "llm_provider": settings.llm_provider, "demo_mode": demo,
+        return {"status": "ok", "llm_provider": settings.llm_provider,
+                "auth": bool(settings.api_token), "demo_mode": demo,
                 "demo_session_minutes": settings.demo_session_minutes if demo else None,
                 "demo_max_tickets": settings.demo_max_tickets if demo else None,
                 "project_url": settings.project_url, "author_name": settings.author_name,
                 "author_url": settings.author_url}
 
-    @app.get("/api/samples")
+    @app.get("/api/samples", dependencies=api)
     def list_samples():
         return samples
 
-    @app.get("/api/graph", response_class=PlainTextResponse)
+    @app.get("/api/graph", response_class=PlainTextResponse, dependencies=api)
     def graph_mermaid():
         return service.graph.get_graph().draw_mermaid()
 
-    @app.post("/api/tickets", status_code=201)
+    @app.post("/api/tickets", status_code=201, dependencies=api)
     def submit(ticket: TicketIn, request: Request):
         if demo and not (submit_limit.allow(client_ip(request)) and submit_limit_all.allow("*")):
             raise HTTPException(429, "Too many tickets in a short time. Please wait a minute and try again.")
@@ -97,16 +109,16 @@ def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
         except ProviderError as exc:
             raise HTTPException(502, f"LLM provider error: {exc}")
 
-    @app.get("/api/tickets")
+    @app.get("/api/tickets", dependencies=api)
     def list_tickets(request: Request):
         _, svc = desk_for(request)
         return svc.list() if svc else []
 
-    @app.get("/api/tickets/{ticket_id}")
+    @app.get("/api/tickets/{ticket_id}", dependencies=api)
     def get_ticket(ticket_id: str, request: Request):
         return _get(request, ticket_id)[1]
 
-    @app.post("/api/tickets/{ticket_id}/review")
+    @app.post("/api/tickets/{ticket_id}/review", dependencies=api)
     def review(ticket_id: str, decision: ReviewIn, request: Request):
         svc, _ = _get(request, ticket_id)
         try:
@@ -116,7 +128,7 @@ def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
         except ProviderError as exc:
             raise HTTPException(502, f"LLM provider error: {exc}")
 
-    @app.get("/api/desk/actions")
+    @app.get("/api/desk/actions", dependencies=api)
     def desk_actions(request: Request):
         """What the agent has actually done to the backend (only after approval)."""
         d, _ = desk_for(request)

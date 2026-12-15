@@ -34,6 +34,11 @@ class Settings(BaseSettings):
 
     data_dir: Path = ROOT / "data"
 
+    # Optional shared token for the API (Authorization: Bearer ...).
+    api_token: str = ""
+    # Refuse to start without a real token (or demo mode). The Docker image turns this on.
+    require_auth: bool = False
+
     # Public demo mode: each visitor gets a private help desk (tickets, refunds, escalations) tied to their
     # browser tab and deleted after DEMO_SESSION_MINUTES; nobody else sees their tickets; requests are rate limited.
     demo_mode: bool = False
