@@ -10,8 +10,9 @@ import re
 import threading
 import time
 from collections import deque
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any
 
 SESSION_HEADER = "X-TicketPilot-Session"
 SESSION_ID = re.compile(r"^[A-Za-z0-9_-]{22,64}$")

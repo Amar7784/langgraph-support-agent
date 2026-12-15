@@ -45,7 +45,7 @@ class HelpDesk:
 
     # ---------- loading ----------
     @classmethod
-    def from_dir(cls, data_dir: Path, today: date | None = None) -> "HelpDesk":
+    def from_dir(cls, data_dir: Path, today: date | None = None) -> HelpDesk:
         today = today or date.today()
         customers = {c["email"].lower(): c for c in json.loads((data_dir / "customers.json").read_text())}
         orders = {}

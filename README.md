@@ -1,5 +1,7 @@
 # TicketPilot: an AI support agent with human approval (LangGraph)
 
+[![CI](https://github.com/Amar7784/langgraph-support-agent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Amar7784/langgraph-support-agent/actions/workflows/ci.yml)
+
 An AI agent that works customer support tickets end to end: it **triages** the ticket, **plans** an investigation, **calls tools** to look up the customer, orders and policies, **proposes a resolution**, and **pauses for a human** before anything that moves money or hands work off. Simple questions are answered on their own.
 
 Built with **LangGraph**, **FastAPI** and a pluggable LLM layer (OpenAI, Claude, Ollama, or a no-key offline mode), plus a small web page, a CLI, tests and a Dockerfile.
@@ -66,15 +68,14 @@ Requires Python 3.10+.
 ```bash
 git clone https://github.com/Amar7784/langgraph-support-agent.git
 cd langgraph-support-agent
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+python3 -m venv .venv && source .venv/bin/activate   # Windows: py -m venv .venv, then .venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env            # works as-is, no API key needed
 uvicorn app.main:app --reload
 ```
 
-Open http://localhost:8000 and click a sample ticket.
+Open http://localhost:8000 and click a sample ticket. No API key or `.env` file is needed: the default `LLM_PROVIDER=mock` runs offline.
 
-From the terminal:
+Or run it from the terminal:
 
 ```bash
 python -m app.cli --sample damaged          # asks you to approve the refund
@@ -100,7 +101,7 @@ It runs comfortably on a 512 MB free instance (about 90 MB at rest).
 
 ## Use a real LLM
 
-Set `LLM_PROVIDER` in `.env`:
+Run `cp .env.example .env`, set `LLM_PROVIDER` in it and restart:
 
 | Provider | Settings |
 |---|---|
@@ -139,6 +140,7 @@ curl -s -X POST localhost:8000/api/tickets/T-1A2B3C/review -H 'content-type: app
 ```bash
 pip install -r requirements-dev.txt
 pytest
+ruff check .
 ```
 
 31 tests cover the refund policy, tool outputs, triage, the full pause-approve-execute flow, rejection, edited replies, auto-resolution, the tool-loop cap, policy flags, the API (404, 409, 422, 502), the public demo mode (private desks, limits) and that each real provider plugs into the graph. They use the offline mock, so they need no key or network.
