@@ -47,6 +47,11 @@ class Settings(BaseSettings):
     demo_max_tickets: int = 15
     demo_tickets_per_minute: int = 10
 
+    # The header your proxy puts the visitor's address in, for the demo's per-visitor limits. Empty: use the
+    # connection's own address, or Cloudflare's CF-Connecting-IP on Render (which sets RENDER=true).
+    client_ip_header: str = ""
+    render: bool = False
+
     # Optional links shown in the sidebar (handy on a hosted demo).
     project_url: str | None = None
     author_name: str | None = None

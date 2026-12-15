@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .auth import check_auth
 from .config import Settings, get_settings
-from .demo import SESSION_HEADER, RateLimiter, SessionStore
+from .demo import SESSION_HEADER, RateLimiter, SessionStore, client_ip
 from .desk import HelpDesk
 from .graph import build_graph
 from .llm import get_chat_model
@@ -20,13 +20,6 @@ from .schemas import ReviewIn, TicketIn
 from .service import NotAwaitingReview, ProviderError, TicketNotFound, TicketService
 
 STATIC = Path(__file__).parent / "static"
-
-
-def client_ip(request: Request) -> str:
-    forwarded = request.headers.get("x-forwarded-for", "")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    return request.client.host if request.client else "unknown"
 
 
 def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
@@ -63,7 +56,7 @@ def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
         if not demo:
             return desk, service
         sid = request.headers.get(SESSION_HEADER)
-        ws = sessions.get_or_create(sid) if create else sessions.get(sid)
+        ws = sessions.get_or_create(sid, client_ip(request, settings)) if create else sessions.get(sid)
         if ws is None:
             if create:
                 raise HTTPException(400, "The demo needs a browser session. Please reload the page.")
@@ -98,7 +91,7 @@ def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
 
     @app.post("/api/tickets", status_code=201, dependencies=api)
     def submit(ticket: TicketIn, request: Request):
-        if demo and not (submit_limit.allow(client_ip(request)) and submit_limit_all.allow("*")):
+        if demo and not (submit_limit.allow(client_ip(request, settings)) and submit_limit_all.allow("*")):
             raise HTTPException(429, "Too many tickets in a short time. Please wait a minute and try again.")
         _, svc = desk_for(request, create=True)
         if demo and len(svc.list()) >= settings.demo_max_tickets:

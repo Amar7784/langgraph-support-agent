@@ -20,7 +20,7 @@ Built with **LangGraph**, **FastAPI** and a pluggable LLM layer (OpenAI, Claude,
 - **When to ask a human:** refunds, replacements, escalations, urgent tickets and anything with a policy flag go to review. Tracking questions, how-to answers and polite "no, but here's the warranty" replies go straight out.
 - **Safety limits:** a cap on agent and tool round trips, typed structured outputs (Pydantic), clean 502s on provider errors, 409 when a ticket is reviewed twice, input validation.
 - **Provider-agnostic:** swap the model with one environment variable. The default offline mock lets the agent, API, UI and tests run with no API key.
-- **Production basics:** FastAPI with typed request models, non-root Docker image with a health check, a public demo mode, 38 automated tests.
+- **Production basics:** FastAPI with typed request models, non-root Docker image with a health check, a public demo mode, 44 automated tests.
 
 ## Screenshots
 
@@ -96,7 +96,8 @@ Compose publishes the app on `127.0.0.1` only, so nobody else on your network ca
 `DEMO_MODE=true` makes TicketPilot safe to put on the open internet with the offline model and no API key:
 
 - Every visitor gets a private help desk tied to their browser tab: their own copy of the sample customers and orders, their own tickets and agent runs, and their own (simulated) refunds, replacements and escalations. Nobody else can see them, and they are deleted after `DEMO_SESSION_MINUTES` (60 by default).
-- Limits: `DEMO_MAX_TICKETS` tickets per visitor (15), `DEMO_TICKETS_PER_MINUTE` new tickets per address (10) and `DEMO_MAX_SESSIONS` desks at once (50, oldest dropped first).
+- Limits: `DEMO_MAX_TICKETS` tickets per visitor (15), `DEMO_TICKETS_PER_MINUTE` new tickets per address (10) and `DEMO_MAX_SESSIONS` desks at once (50). When the demo is full, the visitor holding the most sessions loses their oldest one, so nobody can push the others out.
+- Visitors are told apart by address. On Render that comes from Cloudflare; elsewhere it is the connection's own address, so behind another proxy set `CLIENT_IP_HEADER` to the header that proxy sets (for example `X-Forwarded-For`), or all visitors share one limit.
 - `PROJECT_URL`, `AUTHOR_NAME` and `AUTHOR_URL` add links to the sidebar.
 
 It runs comfortably on a 512 MB free instance (about 90 MB at rest).
@@ -145,7 +146,7 @@ pytest
 ruff check .
 ```
 
-38 tests cover the refund policy, tool outputs, triage, the full pause-approve-execute flow, rejection, edited replies, auto-resolution, the tool-loop cap, policy flags, the API (401, 404, 409, 422, 502), the public demo mode (private desks, limits) and that each real provider plugs into the graph. They use the offline mock, so they need no key or network.
+44 tests cover the refund policy, tool outputs, triage, the full pause-approve-execute flow, rejection, edited replies, auto-resolution, the tool-loop cap, policy flags, the API (401, 404, 409, 422, 502), the public demo mode (private desks, limits, faked addresses) and that each real provider plugs into the graph. They use the offline mock, so they need no key or network.
 
 ## Taking it to production
 
