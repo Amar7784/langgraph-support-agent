@@ -34,6 +34,10 @@ class Settings(BaseSettings):
 
     data_dir: Path = ROOT / "data"
 
+    # SQLite file that keeps each ticket's graph state, so tickets waiting for review survive restarts.
+    # Empty: in memory only. Demo-mode visitor sessions always stay in memory.
+    checkpoint_db: str = ""
+
     # Optional shared token for the API (Authorization: Bearer ...).
     api_token: str = ""
     # Refuse to start without a real token (or demo mode). The Docker image turns this on.

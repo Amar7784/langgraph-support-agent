@@ -28,6 +28,7 @@ ACTIONS_NEEDING_REVIEW = {
 
 class TicketState(TypedDict, total=False):
     ticket: dict
+    created_at: str
     triage: dict
     messages: Annotated[list[AnyMessage], add_messages]
     tool_rounds: int

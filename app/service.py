@@ -28,6 +28,23 @@ class TicketService:
         self.graph = graph
         self._created: dict[str, str] = {}
         self._lock = threading.Lock()
+        self._load_saved()
+
+    def _load_saved(self) -> None:
+        """Pick up tickets the checkpointer already holds, e.g. from before a restart."""
+        saver = getattr(self.graph, "checkpointer", None)
+        if not saver:
+            return
+        # Collect the ids first: the SQLite saver holds its lock while list() is being read,
+        # so reading a ticket's state inside that loop would wait forever.
+        thread_ids = list(dict.fromkeys(cp.config["configurable"]["thread_id"] for cp in saver.list(None)))
+        found: dict[str, str] = {}
+        for tid in thread_ids:
+            values = self.graph.get_state(self._config(tid)).values
+            if values.get("ticket"):
+                found[tid] = values.get("created_at", "")
+        for tid in sorted(found, key=found.get):
+            self._created[tid] = found[tid]
 
     @staticmethod
     def _config(ticket_id: str) -> dict:
@@ -44,8 +61,9 @@ class TicketService:
     def submit(self, email: str, subject: str, body: str) -> dict:
         ticket_id = "T-" + uuid.uuid4().hex[:6].upper()
         ticket = {"ticket_id": ticket_id, "email": email.strip().lower(), "subject": subject.strip(), "body": body.strip()}
-        self._created[ticket_id] = datetime.now(timezone.utc).isoformat(timespec="seconds")
-        self._run({"ticket": ticket}, ticket_id)
+        created_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        self._created[ticket_id] = created_at
+        self._run({"ticket": ticket, "created_at": created_at}, ticket_id)
         return self.get(ticket_id)
 
     def review(self, ticket_id: str, approved: bool, reply: str | None = None, note: str | None = None) -> dict:

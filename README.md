@@ -20,7 +20,7 @@ Built with **LangGraph**, **FastAPI** and a pluggable LLM layer (OpenAI, Claude,
 - **When to ask a human:** refunds, replacements, escalations, urgent tickets and anything with a policy flag go to review. Tracking questions, how-to answers and polite "no, but here's the warranty" replies go straight out.
 - **Safety limits:** a cap on agent and tool round trips, typed structured outputs (Pydantic), clean 502s on provider errors, 409 when a ticket is reviewed twice, input validation.
 - **Provider-agnostic:** swap the model with one environment variable. The default offline mock lets the agent, API, UI and tests run with no API key.
-- **Production basics:** FastAPI with typed request models, non-root Docker image with a health check, a public demo mode, 44 automated tests.
+- **Production basics:** FastAPI with typed request models, non-root Docker image with a health check, a public demo mode, tickets that survive restarts, 46 automated tests.
 
 ## Screenshots
 
@@ -146,11 +146,11 @@ pytest
 ruff check .
 ```
 
-44 tests cover the refund policy, tool outputs, triage, the full pause-approve-execute flow, rejection, edited replies, auto-resolution, the tool-loop cap, policy flags, the API (401, 404, 409, 422, 502), the public demo mode (private desks, limits, faked addresses) and that each real provider plugs into the graph. They use the offline mock, so they need no key or network.
+46 tests cover the refund policy, tool outputs, triage, the full pause-approve-execute flow, rejection, edited replies, auto-resolution, the tool-loop cap, policy flags, the API (401, 404, 409, 422, 502), the public demo mode (private desks, limits, faked addresses), a ticket that waits for review across a restart, and that each real provider plugs into the graph. They use the offline mock, so they need no key or network.
 
 ## Taking it to production
 
-- Swap `InMemorySaver` for LangGraph's SQLite or Postgres checkpointer so paused tickets survive restarts.
+- Tickets already survive restarts with `CHECKPOINT_DB` (LangGraph's SQLite checkpointer). For several replicas, swap in the Postgres checkpointer: `build_graph` takes any `BaseCheckpointSaver`.
 - Point the methods in `app/desk.py` at your CRM, order system and billing API (Zendesk, Shopify, Stripe...). The tools and graph don't change.
 - Send the approved reply through your help desk or email provider in the `finalize` step.
 - Add per-user sign-in and record who approved what.
