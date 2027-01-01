@@ -16,6 +16,7 @@ from .demo import SESSION_HEADER, RateLimiter, SessionStore, client_ip
 from .desk import HelpDesk
 from .graph import build_graph
 from .llm import get_chat_model
+from .persistence import make_checkpointer
 from .schemas import ReviewIn, TicketIn
 from .service import NotAwaitingReview, ProviderError, TicketNotFound, TicketService
 
@@ -28,11 +29,13 @@ def create_app(settings: Settings | None = None, llm=None) -> FastAPI:
     demo = settings.demo_mode
     model = llm or get_chat_model(settings)
 
-    def make_desk() -> tuple[HelpDesk, TicketService]:
+    def make_desk(checkpointer=None) -> tuple[HelpDesk, TicketService]:
         d = HelpDesk.from_dir(settings.data_dir)
-        return d, TicketService(build_graph(model, d, max_tool_rounds=settings.max_tool_rounds))
+        graph = build_graph(model, d, max_tool_rounds=settings.max_tool_rounds, checkpointer=checkpointer)
+        return d, TicketService(graph)
 
-    desk, service = make_desk()
+    # Demo visitors get throwaway in-memory desks; the shared desk can keep its tickets on disk.
+    desk, service = make_desk(None if demo else make_checkpointer(settings.checkpoint_db))
     samples = json.loads((settings.data_dir / "sample_tickets.json").read_text())
 
     app = FastAPI(title="TicketPilot", version="1.1.0",
