@@ -146,7 +146,7 @@ pytest
 ruff check .
 ```
 
-46 tests cover the refund policy, tool outputs, triage, the full pause-approve-execute flow, rejection, edited replies, auto-resolution, the tool-loop cap, policy flags, the API (401, 404, 409, 422, 502), the public demo mode (private desks, limits, faked addresses) a ticket that waits for review across a restart, and that each real provider plugs into the graph. They use the offline mock, so they need no key or network.
+46 tests cover the refund policy, tool outputs, triage, the full pause-approve-execute flow, rejection, edited replies, auto-resolution, the tool-loop cap, policy flags, the API (401, 404, 409, 422, 502), the public demo mode (private desks, limits, faked addresses), a ticket that waits for review across a restart, and that each real provider plugs into the graph. They use the offline mock, so they need no key or network.
 
 ## Taking it to production
 
